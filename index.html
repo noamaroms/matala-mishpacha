@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מטלות">
+<meta name="theme-color" content="#f0e4f7">
+<link rel="manifest" href="manifest.json">
+<title>מטלות המשפחה</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fdf6f0;--card:#fff;--shadow:0 3px 12px rgba(180,160,200,.15);
+  --coin-color:#f0c040;--danger:#e8837c;--success:#7bc89a;
+  --text:#5a4a6a;--text-light:#9a8aaa;--accent:#c8a2d4;
+}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:linear-gradient(160deg,#fdf6f0 0%,#f0e4f7 40%,#e4f0fb 100%);
+  min-height:100vh;color:var(--text);overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.screen{display:none;min-height:100vh;padding:20px;padding-bottom:100px;animation:fadeIn .4s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HOME */
+.home-title{text-align:center;color:var(--text);font-size:2.2em;margin:40px 0 10px}
+.home-subtitle{text-align:center;color:var(--text-light);font-size:1.1em;margin-bottom:40px}
+.home-buttons{display:flex;flex-direction:column;gap:20px;max-width:320px;margin:0 auto}
+.home-btn{
+  padding:28px;border:none;border-radius:24px;font-size:1.6em;font-weight:bold;
+  cursor:pointer;transition:all .25s;color:#fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);position:relative;overflow:hidden;
+  letter-spacing:.5px;
+}
+.home-btn:active{transform:scale(.96)}
+.home-btn:nth-child(1){background:linear-gradient(135deg,#f8c8dc,#f4a5c0)}
+.home-btn:nth-child(2){background:linear-gradient(135deg,#a8d8ea,#8ec5d6)}
+.home-btn:nth-child(3){background:linear-gradient(135deg,#b8e6c8,#96d4aa)}
+
+/* HEADER */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.7);backdrop-filter:blur(12px);
+  border-radius:20px;padding:12px 18px;margin-bottom:20px;color:var(--text);
+  border:1px solid rgba(200,180,220,.2);
+}
+.header-name{font-size:1.3em;font-weight:bold}
+.header-coins{
+  display:flex;align-items:center;gap:6px;font-size:1.2em;font-weight:bold;
+  background:rgba(240,192,64,.15);padding:6px 14px;border-radius:30px;
+  color:#c09030;
+}
+.header-back{
+  background:none;border:none;color:var(--accent);font-size:1.5em;cursor:pointer;
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;transition:background .2s;
+}
+.header-back:active{background:rgba(200,162,212,.15)}
+
+/* COLOR PICKER */
+.color-picker-title{text-align:center;color:var(--text);font-size:1.8em;margin:30px 0}
+.color-picker-sub{text-align:center;color:var(--text-light);font-size:1.1em;margin-bottom:30px}
+.color-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  max-width:300px;margin:0 auto;
+}
+.color-option{
+  width:60px;height:60px;border-radius:50%;border:4px solid rgba(255,255,255,.6);
+  cursor:pointer;transition:all .25s;margin:0 auto;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.color-option:active{transform:scale(1.15);border-color:var(--accent)}
+
+/* TASKS */
+.section-title{
+  color:var(--text);font-size:1.2em;font-weight:bold;margin:18px 0 10px;
+  text-align:center;
+}
+.task-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+.task-card{
+  background:var(--card);border-radius:12px;padding:6px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;cursor:pointer;text-align:center;
+  transition:all .3s;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  border:1.5px solid rgba(200,180,220,.12);
+}
+.task-card.completed{color:#fff;border-color:transparent}
+.task-card:active{transform:scale(.94)}
+.task-emoji{font-size:2.8em}
+.task-text{font-size:.85em;line-height:1.2;word-break:break-word;font-weight:600}
+
+/* BOTTOM BUTTONS */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;gap:8px;padding:12px 16px;
+  background:rgba(253,246,240,.92);backdrop-filter:blur(12px);
+  border-top:1px solid rgba(200,180,220,.15);
+}
+.bottom-btn{
+  flex:1;padding:12px 8px;border:none;border-radius:14px;
+  font-size:.95em;font-weight:bold;cursor:pointer;color:#fff;
+  transition:all .2s;
+}
+.bottom-btn:active{transform:scale(.95)}
+.btn-podium{background:linear-gradient(135deg,#f4b8cc,#e8a0bc)}
+.btn-shop{background:linear-gradient(135deg,#f0d080,#e8c060)}
+.btn-confess{background:linear-gradient(135deg,#c8c0d0,#b0a8b8)}
+.btn-override{background:linear-gradient(135deg,#a0b8d8,#88a0c8)}
+.btn-caught{background:linear-gradient(135deg,#e8a0a0,#d88888)}
+
+/* PODIUM */
+.podium-container{max-width:400px;margin:20px auto}
+.podium-card{
+  background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);
+  border:1.5px solid rgba(200,180,220,.12);
+}
+.podium-rank{font-size:2.5em;width:60px;text-align:center}
+.podium-info{flex:1}
+.podium-name{font-size:1.3em;font-weight:bold;margin-bottom:4px;color:var(--text)}
+.podium-progress{font-size:.95em;color:var(--text-light)}
+.podium-bar{
+  height:10px;background:rgba(200,180,220,.15);border-radius:5px;margin-top:8px;overflow:hidden;
+}
+.podium-bar-fill{height:100%;border-radius:5px;transition:width .5s}
+
+/* SHOP */
+.shop-grid{display:flex;flex-direction:column;gap:10px;max-width:400px;margin:0 auto}
+.shop-items-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shop-item{
+  background:var(--card);border-radius:16px;padding:10px 6px;
+  box-shadow:var(--shadow);text-align:center;
+  border:1.5px solid rgba(200,180,220,.12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .3s;min-height:120px;
+}
+.shop-item:active{transform:scale(.94)}
+.shop-item-emoji{font-size:2em;margin-bottom:4px}
+.shop-item-name{font-size:.8em;font-weight:bold;margin-bottom:2px;color:var(--text);line-height:1.2}
+.shop-item-desc{display:none}
+.shop-item-price{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:.75em;font-weight:bold;color:#c09030;margin-bottom:4px;
+}
+.shop-buy-btn{
+  padding:6px 14px;border:none;border-radius:20px;font-size:.7em;font-weight:bold;
+  color:#fff;cursor:pointer;transition:all .2s;
+  background:linear-gradient(135deg,#f0d080,#e8c060);
+}
+.shop-buy-btn:disabled{background:#e0d8e4;color:#b0a8b8;cursor:not-allowed;font-size:.65em}
+.shop-buy-btn:active:not(:disabled){transform:scale(.95)}
+.shop-owned{color:var(--success);font-weight:bold;font-size:.7em}
+
+/* PARENT CODE */
+.parent-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(90,74,106,.5);display:none;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;backdrop-filter:blur(6px);
+}
+.parent-overlay.active{display:flex}
+.parent-box{
+  background:#fff;border-radius:24px;padding:30px;max-width:340px;width:100%;text-align:center;
+  box-shadow:0 8px 30px rgba(90,74,106,.15);
+}
+.parent-title{font-size:1.4em;font-weight:bold;margin-bottom:8px;color:var(--text)}
+.parent-subtitle{color:var(--text-light);font-size:.95em;margin-bottom:20px}
+.pin-input{
+  display:flex;gap:10px;justify-content:center;margin-bottom:20px;direction:ltr;
+}
+.pin-digit{
+  width:50px;height:60px;border:2.5px solid #e0d8e8;border-radius:14px;
+  text-align:center;font-size:1.8em;font-weight:bold;color:var(--text);
+  outline:none;transition:border-color .2s;background:#faf8fc;
+}
+.pin-digit:focus{border-color:var(--accent)}
+.parent-cancel{
+  background:none;border:none;color:var(--text-light);font-size:1em;cursor:pointer;
+  margin-top:10px;
+}
+.parent-error{color:var(--danger);font-size:.9em;margin-top:8px;display:none}
+
+/* CELEBRATION */
+.celebration-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(90,74,106,.6);display:none;align-items:center;justify-content:center;
+  z-index:900;padding:20px;flex-direction:column;backdrop-filter:blur(8px);
+}
+.celebration-overlay.active{display:flex}
+.celebration-text{
+  color:#fff;font-size:2em;font-weight:bold;text-align:center;
+  animation:celebBounce 1s ease infinite alternate;
+  text-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.celebration-bonus{color:var(--coin-color);font-size:1.5em;margin-top:16px;text-align:center;
+  text-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.celebration-close{
+  margin-top:30px;padding:14px 40px;border:none;border-radius:30px;
+  font-size:1.1em;font-weight:bold;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#c8a2d4,#a888c0);
+}
+@keyframes celebBounce{0%{transform:scale(1)}100%{transform:scale(1.05)}}
+
+/* COIN ANIMATION */
+.coin-float{
+  position:fixed;pointer-events:none;z-index:800;
+  font-size:1.3em;font-weight:bold;color:var(--coin-color);
+  text-shadow:0 1px 3px rgba(0,0,0,.15);
+  animation:coinUp 1.2s ease forwards;
+}
+@keyframes coinUp{
+  0%{opacity:1;transform:translateY(0)}
+  100%{opacity:0;transform:translateY(-80px)}
+}
+
+/* CONFETTI */
+.confetti-piece{
+  position:fixed;z-index:1100;pointer-events:none;
+  width:10px;height:10px;border-radius:3px;
+  animation:confettiFall 2.5s ease forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+}
+
+/* CHOCOLATE MODAL */
+.chocolate-modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(90,74,106,.6);display:none;align-items:center;justify-content:center;
+  z-index:1200;padding:20px;flex-direction:column;backdrop-filter:blur(8px);
+}
+.chocolate-modal.active{display:flex}
+.chocolate-content{
+  background:#fff;border-radius:28px;padding:40px;text-align:center;max-width:340px;
+  box-shadow:0 8px 30px rgba(90,74,106,.15);
+}
+.chocolate-emoji{font-size:5em;margin-bottom:16px}
+.chocolate-text{font-size:1.3em;font-weight:bold;margin-bottom:8px;color:var(--text)}
+.chocolate-sub{color:var(--text-light);margin-bottom:20px}
+.chocolate-close{
+  padding:12px 30px;border:none;border-radius:30px;font-size:1em;
+  font-weight:bold;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#d4a87c,#c09468);
+}
+
+/* OVERRIDE MODAL */
+.override-modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(90,74,106,.5);display:none;align-items:center;justify-content:center;
+  z-index:1100;padding:20px;backdrop-filter:blur(6px);
+}
+.override-modal.active{display:flex}
+.override-box{
+  background:#fff;border-radius:24px;padding:30px;max-width:340px;width:100%;text-align:center;
+  box-shadow:0 8px 30px rgba(90,74,106,.15);
+}
+.override-title{font-size:1.4em;font-weight:bold;margin-bottom:16px;color:var(--text)}
+.override-amount{
+  display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0;
+}
+.override-amount-btn{
+  width:48px;height:48px;border:none;border-radius:50%;font-size:1.6em;font-weight:bold;
+  cursor:pointer;color:#fff;transition:all .2s;
+}
+.override-amount-btn:active{transform:scale(.9)}
+.override-amount-btn.minus{background:linear-gradient(135deg,#e8a0a0,#d88888)}
+.override-amount-btn.plus{background:linear-gradient(135deg,#96d4aa,#7bc89a)}
+.override-amount-display{
+  font-size:1.8em;font-weight:bold;color:var(--text);min-width:80px;
+}
+.override-confirm{
+  display:block;width:100%;padding:14px;border:none;border-radius:16px;
+  font-size:1.1em;font-weight:bold;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#a0b8d8,#88a0c8);margin-top:12px;
+  transition:all .2s;
+}
+.override-confirm:active{transform:scale(.96)}
+.override-confirm:disabled{background:#e0d8e4;color:#b0a8b8;cursor:not-allowed}
+.override-cancel{
+  background:none;border:none;color:var(--text-light);font-size:1em;cursor:pointer;margin-top:10px;
+}
+
+/* CAUGHT CHOICE MODAL */
+.caught-choice-modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(90,74,106,.5);display:none;align-items:center;justify-content:center;
+  z-index:1100;padding:20px;backdrop-filter:blur(6px);
+}
+.caught-choice-modal.active{display:flex}
+.caught-choice-box{
+  background:#fff;border-radius:24px;padding:30px;max-width:340px;width:100%;text-align:center;
+  box-shadow:0 8px 30px rgba(90,74,106,.15);
+}
+.caught-choice-title{font-size:1.4em;font-weight:bold;margin-bottom:16px;color:var(--text)}
+.caught-choice-btn{
+  display:block;width:100%;padding:16px;border:none;border-radius:16px;
+  font-size:1.1em;font-weight:bold;cursor:pointer;color:#fff;
+  margin-bottom:10px;transition:all .2s;
+}
+.caught-choice-btn:active{transform:scale(.96)}
+.caught-choice-btn.lie{background:linear-gradient(135deg,#e8a0a0,#d88888)}
+.caught-choice-btn.task{background:linear-gradient(135deg,#e8c080,#d4a860)}
+.caught-choice-cancel{
+  background:none;border:none;color:var(--text-light);font-size:1em;cursor:pointer;margin-top:6px;
+}
+
+/* STAR ANIMATION */
+.star-piece{
+  position:fixed;z-index:1100;pointer-events:none;
+  font-size:1.4em;
+  animation:starFloat 2s ease forwards;
+}
+@keyframes starFloat{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  50%{opacity:1;transform:translateY(-40px) scale(1.3)}
+  100%{opacity:0;transform:translateY(-90px) scale(.5)}
+}
+
+/* RAINBOW BORDER */
+.task-card.rainbow-border{
+  border:2px solid transparent;
+  background-clip:padding-box;
+  position:relative;
+}
+.task-card.rainbow-border::before{
+  content:'';position:absolute;inset:-2px;border-radius:20px;padding:2px;
+  background:linear-gradient(90deg,#f8c8dc,#a8d8ea,#b8e6c8,#f0d080,#f8c8dc);
+  background-size:300% 100%;animation:rainbowMove 3s linear infinite;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;
+}
+@keyframes rainbowMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+/* DARK MODE */
+body.dark-mode{
+  background:linear-gradient(160deg,#1a1528 0%,#2d2040 40%,#1e2a3a 100%);
+}
+body.dark-mode .header{
+  background:rgba(40,30,60,.7);border-color:rgba(100,80,140,.3);
+}
+body.dark-mode .task-card{
+  background:#2a2040;color:#e0d8ea;border-color:rgba(100,80,140,.2);
+}
+body.dark-mode .task-card.completed{color:#fff}
+body.dark-mode .task-check{border-color:#555}
+body.dark-mode .section-title{color:#c8b8e0}
+body.dark-mode .bottom-bar{background:rgba(20,14,36,.92);border-color:rgba(100,80,140,.2)}
+body.dark-mode .bonus-label{color:rgba(200,184,224,.5)}
+body.dark-mode .bonus-divider{border-color:rgba(200,184,224,.2)}
+body.dark-mode .shop-item{background:#2a2040;border-color:rgba(100,80,140,.2)}
+body.dark-mode .shop-item-name{color:#e0d8ea}
+body.dark-mode .shop-item-desc{color:#9a8aaa}
+body.dark-mode .podium-card{background:#2a2040;border-color:rgba(100,80,140,.2)}
+body.dark-mode .podium-name{color:#e0d8ea}
+body.dark-mode .podium-progress{color:#9a8aaa}
+body.dark-mode .podium-bar{background:rgba(100,80,140,.2)}
+
+/* SHOP DECORATIONS */
+.shop-deco{
+  position:absolute;pointer-events:none;opacity:.25;
+  font-size:2em;animation:decoFloat 6s ease-in-out infinite alternate;
+}
+@keyframes decoFloat{
+  0%{transform:translateY(0) rotate(0deg)}
+  100%{transform:translateY(-18px) rotate(12deg)}
+}
+@keyframes decoSpin{
+  0%{transform:rotate(0deg) scale(1)}
+  50%{transform:rotate(180deg) scale(1.3)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@keyframes decoPulse{
+  0%{transform:scale(1);opacity:.15}
+  50%{transform:scale(1.4);opacity:.3}
+  100%{transform:scale(1);opacity:.15}
+}
+@keyframes decoDrift{
+  0%{transform:translateX(0) translateY(0)}
+  33%{transform:translateX(10px) translateY(-8px)}
+  66%{transform:translateX(-8px) translateY(-15px)}
+  100%{transform:translateX(0) translateY(0)}
+}
+#screen-shop{position:relative;overflow:hidden}
+
+/* SHOP CATEGORIES */
+.shop-category-title{
+  font-size:1.2em;font-weight:bold;color:var(--text);
+  margin:16px 0 8px;padding:8px 0;
+  border-bottom:1.5px solid rgba(200,180,220,.2);
+  text-align:center;
+}
+body.dark-mode .shop-category-title{color:#c8b8e0;border-color:rgba(100,80,140,.3)}
+
+/* CART */
+.cart-badge{
+  position:relative;
+}
+.cart-badge-count{
+  position:absolute;top:-6px;right:-8px;
+  background:#e8837c;color:#fff;font-size:.6em;
+  width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:bold;
+}
+.cart-empty{text-align:center;color:var(--text-light);font-size:1.1em;margin:40px 0}
+.cart-item{
+  background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;
+  border:1.5px solid rgba(200,180,220,.12);
+}
+.cart-item-emoji{font-size:2em}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:1em;font-weight:bold;color:var(--text)}
+.cart-item-date{font-size:.75em;color:var(--text-light)}
+.cart-use-btn{
+  padding:8px 16px;border:none;border-radius:20px;font-size:.85em;font-weight:bold;
+  color:#fff;cursor:pointer;transition:all .2s;
+  background:linear-gradient(135deg,#96d4aa,#7bc89a);
+}
+.cart-use-btn:active{transform:scale(.95)}
+body.dark-mode .cart-item{background:#2a2040;border-color:rgba(100,80,140,.2)}
+body.dark-mode .cart-item-name{color:#e0d8ea}
+
+/* BONUS SECTION */
+.bonus-divider{
+  border:none;border-top:2px dashed rgba(200,180,220,.3);margin:20px 0;
+}
+.bonus-label{
+  text-align:center;color:var(--text-light);font-size:.9em;margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen active">
+  <div class="home-title">מטלות המשפחה</div>
+  <div class="home-subtitle">מי רוצה להתחיל? בחרו את השם שלכם!</div>
+  <div class="home-buttons">
+    <button class="home-btn" onclick="selectUser('הילה')">הילה</button>
+    <button class="home-btn" onclick="selectUser('עמרי')">עמרי</button>
+    <button class="home-btn" onclick="selectUser('נדב')">נדב</button>
+  </div>
+</div>
+
+<!-- COLOR PICKER -->
+<div id="screen-color" class="screen">
+  <div class="color-picker-title">היי <span id="color-picker-name"></span>! 👋</div>
+  <div class="color-picker-sub">בחר/י את הצבע האהוב עליך<br>המטלות שתסיים/י יהפכו לצבע הזה!</div>
+  <div class="color-grid" id="color-grid"></div>
+</div>
+
+<!-- TASKS SCREEN -->
+<div id="screen-tasks" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goHome()">🏠</button>
+    <div class="header-name" id="tasks-header-name"></div>
+    <div class="header-coins"><span>🪙</span><span id="tasks-coin-count">0</span></div>
+  </div>
+  <div id="tasks-container"></div>
+  <div class="bottom-bar">
+    <button class="bottom-btn btn-podium" onclick="showPodium()">🏆 פודיום</button>
+    <button class="bottom-btn btn-shop" onclick="showShop()">🛒 חנות</button>
+    <button class="bottom-btn btn-shop cart-badge" onclick="showCart()" id="cart-btn">🛍️ קניות<span class="cart-badge-count" id="cart-badge-count" style="display:none">0</span></button>
+    <button class="bottom-btn btn-confess" onclick="startConfess()">😔 התוודיתי</button>
+    <button class="bottom-btn btn-caught" onclick="startCaught()">🤥 נתפסתי</button>
+    <button class="bottom-btn btn-override" onclick="startOverride()">🔧 הורים</button>
+  </div>
+</div>
+
+<!-- PODIUM SCREEN -->
+<div id="screen-podium" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showTasks()">→</button>
+    <div class="header-name">🏆 פודיום</div>
+    <div></div>
+  </div>
+  <div class="podium-container" id="podium-container"></div>
+</div>
+
+<!-- SHOP SCREEN -->
+<div id="screen-shop" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showTasks()">→</button>
+    <div class="header-name">🛒 חנות</div>
+    <div class="header-coins"><span>🪙</span><span id="shop-coin-count">0</span></div>
+  </div>
+  <div class="shop-grid" id="shop-grid"></div>
+</div>
+
+<!-- PARENT CODE OVERLAY -->
+<div class="parent-overlay" id="parent-overlay">
+  <div class="parent-box">
+    <div class="parent-title" id="parent-title">🔒 קוד הורים</div>
+    <div class="parent-subtitle" id="parent-subtitle">רק אימא או אבא יכולים להקליד את הקוד</div>
+    <div class="pin-input">
+      <input class="pin-digit" type="tel" maxlength="1" id="pin1" oninput="pinNext(this,2)" autofocus>
+      <input class="pin-digit" type="tel" maxlength="1" id="pin2" oninput="pinNext(this,3)">
+      <input class="pin-digit" type="tel" maxlength="1" id="pin3" oninput="pinNext(this,4)">
+      <input class="pin-digit" type="tel" maxlength="1" id="pin4" oninput="pinSubmit()">
+    </div>
+    <div class="parent-error" id="parent-error">קוד שגוי, נסו שוב</div>
+    <button class="parent-cancel" onclick="cancelParent()">ביטול</button>
+  </div>
+</div>
+
+<!-- CELEBRATION OVERLAY -->
+<div class="celebration-overlay" id="celebration-overlay">
+  <div class="celebration-text" id="celebration-text"></div>
+  <div class="celebration-bonus" id="celebration-bonus"></div>
+  <button class="celebration-close" onclick="closeCelebration()">יאללה! 🎉</button>
+</div>
+
+<!-- PRIZE MODAL (generic for all real-world prizes) -->
+<div class="chocolate-modal" id="prize-modal">
+  <div class="chocolate-content">
+    <div class="chocolate-emoji" id="prize-modal-emoji"></div>
+    <div class="chocolate-text" id="prize-modal-text"></div>
+    <div class="chocolate-sub" id="prize-modal-sub"></div>
+    <button class="chocolate-close" onclick="closePrizeModal()">קיבלתי! 😋</button>
+  </div>
+</div>
+
+<!-- CART SCREEN -->
+<div id="screen-cart" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showTasks()">→</button>
+    <div class="header-name">🛍️ הקניות שלי</div>
+    <div></div>
+  </div>
+  <div id="cart-container" style="max-width:400px;margin:0 auto"></div>
+</div>
+
+<!-- OVERRIDE MODAL -->
+<div class="override-modal" id="override-modal">
+  <div class="override-box">
+    <div class="override-title">🔧 ניהול מטבעות</div>
+    <div style="color:var(--text-light);font-size:.95em;margin-bottom:12px">הוספה או הורדה של מטבעות</div>
+    <div class="override-amount">
+      <button class="override-amount-btn minus" onclick="overrideAdjust(-10)">−</button>
+      <div class="override-amount-display" id="override-display">0</div>
+      <button class="override-amount-btn plus" onclick="overrideAdjust(+10)">+</button>
+    </div>
+    <div style="color:var(--text-light);font-size:.8em;margin-bottom:8px">לחצו ארוך לשינוי של 50</div>
+    <button class="override-confirm" id="override-confirm-btn" onclick="confirmOverride()" disabled>אישור</button>
+    <button class="override-cancel" onclick="closeOverride()">ביטול</button>
+  </div>
+</div>
+
+<!-- CAUGHT CHOICE MODAL -->
+<div class="caught-choice-modal" id="caught-choice-modal">
+  <div class="caught-choice-box">
+    <div class="caught-choice-title">🤥 נתפסתי!</div>
+    <button class="caught-choice-btn lie" onclick="caughtLie()">😤 נתפסתי בשקר</button>
+    <button class="caught-choice-btn task" onclick="caughtTask()">😬 נתפסתי על אי ביצוע משימה</button>
+    <button class="caught-choice-cancel" onclick="closeCaughtChoice()">ביטול</button>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  {name:'ורוד',hex:'#f06292'},{name:'אדום',hex:'#ef5350'},
+  {name:'כתום',hex:'#FFA726'},{name:'צהוב',hex:'#FFEE58'},
+  {name:'ירוק',hex:'#66BB6A'},{name:'תכלת',hex:'#42A5F5'},
+  {name:'כחול',hex:'#5C6BC0'},{name:'סגול',hex:'#AB47BC'},
+];
+const PREMIUM_COLORS = [
+  {name:'טורקיז',hex:'#00BCD4'},{name:'זהב',hex:'#FFD700'},
+  {name:'אלמוג',hex:'#FF7043'},{name:'לבנדר',hex:'#CE93D8'},
+];
+
+const TASKS = {
+  morning: {
+    title: '☀️ מטלות בוקר',
+    tasks: [
+      {id:'m1',text:'לשטוף ידיים עם סבון',emoji:'🧼'},
+      {id:'m2',text:'לשטוף פנים',emoji:'💦'},
+      {id:'m3',text:'לצחצח שיניים',emoji:'🪥'},
+      {id:'m4',text:'להסתרק',emoji:'💇'},
+      {id:'m5',text:'להתלבש',emoji:'👕'},
+      {id:'m6',text:'לגרוב גרביים',emoji:'🧦'},
+      {id:'m7',text:'לשים את הקופסא של האוכל בתיק',emoji:'🍱'},
+      {id:'m8',text:'לנעול נעליים',emoji:'👟'},
+      {id:'m9',text:'לאכול',emoji:'🥣'},
+      {id:'m10',text:'למלא את הבקבוק ולהכניס אותו לתיק',emoji:'🥤'},
+      {id:'m11',text:'לפנות את הצלחת של ארוחת הבוקר',emoji:'🍽️'},
+    ]
+  },
+  afternoon: {
+    title: '🌤️ מטלות אחר הצהריים',
+    tasks: [
+      {id:'a1',text:'לשטוף ידיים',emoji:'🧼'},
+      {id:'a2',text:'להוציא את התיק אוכל מהתיק',emoji:'🎒'},
+      {id:'a3',text:'להוציא את הקופסא מתוך התיק אוכל',emoji:'🍱'},
+      {id:'a4',text:'להוציא בקבוק מים',emoji:'🥤'},
+      {id:'a5',text:'לחלוץ נעליים',emoji:'👟'},
+      {id:'a6',text:'לשים נעליים במקום',emoji:'👞'},
+      {id:'a7',text:'לשטוף רגליים',emoji:'🦶'},
+      {id:'a8',text:'להתקלח',emoji:'🚿'},
+      {id:'a9',text:'חצי שעה ללא מסכים',emoji:'📵'},
+    ]
+  },
+  evening: {
+    title: '🌙 מטלות ערב',
+    tasks: [
+      {id:'e1',text:'לאכול ארוחת ערב',emoji:'🍽️'},
+      {id:'e2',text:'לצחצח שיניים',emoji:'🪥'},
+      {id:'e3',text:'להסתרק',emoji:'💇'},
+      {id:'e4',text:'עשרים דקות קריאה',emoji:'📖'},
+      {id:'e5',text:'להכין בגדים למחר',emoji:'👕'},
+      {id:'e6',text:'לעשות פיפי לפני השינה',emoji:'🚽'},
+    ]
+  },
+  bonus: {
+    title: '⭐ משימות בונוס',
+    tasks: [
+      {id:'b1',text:'לערוך את השולחן',emoji:'🍽️'},
+      {id:'b2',text:'לשטוף כלים',emoji:'🧽'},
+      {id:'b3',text:'לסדר את המיטה',emoji:'🛏️'},
+      {id:'b4',text:'לסדר את שולחן הכתיבה שלך',emoji:'📚'},
+      {id:'b5',text:'לסדר את החדר',emoji:'🧹'},
+      {id:'b6',text:'לסדר את חדר המשחקים',emoji:'🧸'},
+      {id:'b7',text:'לעזור לבשל',emoji:'👨‍🍳'},
+      {id:'b8',text:'לשאוב אבק',emoji:'🧹'},
+      {id:'b9',text:'לפנות את השולחן',emoji:'🧼'},
+      {id:'b10',text:'לעשות לאימא ואבא מסאז\'',emoji:'💆'},
+      {id:'b11',text:'עזרה לאחי או אחותי',emoji:'🤝',coins:50},
+    ]
+  }
+};
+
+const REQUIRED_IDS = [
+  ...TASKS.morning.tasks,...TASKS.afternoon.tasks,...TASKS.evening.tasks
+].map(t=>t.id);
+const TOTAL_REQUIRED = REQUIRED_IDS.length;
+
+const SHOP_ITEMS = [
+  // --- שדרוגים באפליקציה ---
+  {id:'extra_color',emoji:'🎨',name:'צבע חדש',desc:'בחר/י צבע מיוחד חדש למטלות!',price:60,type:'color',category:'app'},
+  {id:'rainbow_border',emoji:'🌈',name:'מסגרת קשת',desc:'מסגרת צבעונית מנצנצת סביב המטלות שלך!',price:120,type:'permanent',category:'app'},
+  {id:'stars',emoji:'⭐',name:'כוכבים',desc:'כוכבים יעופו בכל פעם שתסיים/י מטלה!',price:150,type:'permanent',category:'app'},
+  {id:'crown',emoji:'👑',name:'כתר',desc:'כתר זהב ליד השם שלך!',price:210,type:'permanent',category:'app'},
+  {id:'confetti',emoji:'🎊',name:'קונפטי!',desc:'קונפטי יעוף בכל פעם שתסיים/י מטלה!',price:240,type:'permanent',category:'app'},
+  {id:'dark_mode',emoji:'🌙',name:'מצב לילה',desc:'רקע כהה ומגניב לאפליקציה!',price:300,type:'permanent',category:'app'},
+  // --- פרסים אמיתיים ---
+  {id:'screen_15',emoji:'📱',name:'15 דקות מסך',desc:'15 דקות נוספות של זמן מסך! תראה/י להורים.',price:240,type:'consumable',category:'real',modal:{emoji:'📱✨',text:'זכית ב-15 דקות מסך נוספות!',sub:'תראה/י לאימא או אבא כדי לקבל!'}},
+  {id:'stay_up',emoji:'🌜',name:'לישון מאוחר',desc:'להישאר ער/ה 15 דקות יותר! תראה/י להורים.',price:300,type:'consumable',category:'real',modal:{emoji:'🌜⭐',text:'זכית להישאר ער/ה 15 דקות נוספות!',sub:'תראה/י לאימא או אבא לפני השינה!'}},
+  {id:'screen_30',emoji:'🎮',name:'30 דקות מסך',desc:'חצי שעה נוספת של זמן מסך! תראה/י להורים.',price:360,type:'consumable',category:'real',modal:{emoji:'🎮🎉',text:'זכית ב-30 דקות מסך נוספות!',sub:'תראה/י לאימא או אבא כדי לקבל!'}},
+  {id:'chocolate',emoji:'🍫',name:'3 קוביות שוקולד',desc:'3 קוביות שוקולד אמיתיות! תראה/י להורים.',price:450,type:'consumable',category:'real',modal:{emoji:'🍫🍫🍫',text:'זכית ב-3 קוביות שוקולד!',sub:'תראה/י לאימא או אבא כדי לקבל אותן!'}},
+  {id:'ice_cream',emoji:'🍦',name:'גלידה',desc:'כדור גלידה לבחירתך! תראה/י להורים.',price:600,type:'consumable',category:'real',modal:{emoji:'🍦🍨',text:'זכית בכדור גלידה!',sub:'תראה/י לאימא או אבא כדי לקבל!'}},
+  {id:'choose_dinner',emoji:'🍕',name:'לבחור ארוחת ערב',desc:'את/ה בוחר/ת מה אוכלים הערב! תראה/י להורים.',price:750,type:'consumable',category:'real',modal:{emoji:'🍕👨‍🍳',text:'זכית לבחור מה אוכלים הערב!',sub:'תראה/י לאימא או אבא ותגיד/י מה בא לך!'}},
+  {id:'movie_night',emoji:'🎬',name:'לבחור סרט',desc:'את/ה בוחר/ת איזה סרט רואים בערב סרט! תראה/י להורים.',price:900,type:'consumable',category:'real',modal:{emoji:'🎬🍿',text:'זכית לבחור סרט לערב סרט!',sub:'תראה/י לאימא או אבא ותבחר/י סרט!'}},
+  {id:'no_chores_day',emoji:'🏖️',name:'יום חופש ממטלות',desc:'יום שלם בלי מטלות בונוס! תראה/י להורים.',price:1200,type:'consumable',category:'real',modal:{emoji:'🏖️😎',text:'זכית ביום חופש ממטלות בונוס!',sub:'תראה/י לאימא או אבא! מחר בלי מטלות בונוס!'}},
+  {id:'surprise',emoji:'🎁',name:'הפתעה קטנה',desc:'הפתעה אמיתית מאימא ואבא! תראה/י להורים.',price:1500,type:'consumable',category:'real',modal:{emoji:'🎁✨🎉',text:'זכית בהפתעה קטנה!',sub:'תראה/י לאימא או אבא כדי לקבל את ההפתעה!'}},
+];
+
+let state = null;
+let currentUser = null;
+let parentCallback = null;
+
+function getToday(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+const RESET_VERSION = 2; // bump this number to force a reset for all users
+
+function defaultState(){
+  return {
+    users:{
+      'הילה':{color:null,coins:10,completed:{},shopItems:[],cart:[],setupDone:false},
+      'עמרי':{color:null,coins:10,completed:{},shopItems:[],cart:[],setupDone:false},
+      'נדב':{color:null,coins:10,completed:{},shopItems:[],cart:[],setupDone:false},
+    },
+    parentCode:null,
+    dailyFirst:{},
+    lastDate:getToday(),
+  };
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem('family_chores');
+    if(raw) state = JSON.parse(raw);
+    else state = defaultState();
+  }catch(e){ state = defaultState(); }
+  for(const name of Object.keys(state.users)){
+    if(!state.users[name].cart) state.users[name].cart = [];
+  }
+  checkNewDay();
+}
+
+function save(){ localStorage.setItem('family_chores', JSON.stringify(state)); }
+
+function checkNewDay(){
+  const today = getToday();
+  const isNewDay = state.lastDate !== today;
+  const needsVersionReset = (state.resetVersion || 0) < RESET_VERSION;
+  if(isNewDay || needsVersionReset){
+    for(const name of Object.keys(state.users)){
+      state.users[name].completed[today] = [];
+    }
+    state.dailyFirst[today] = null;
+    state.lastDate = today;
+    state.resetVersion = RESET_VERSION;
+    save();
+  }
+  for(const name of Object.keys(state.users)){
+    if(!state.users[name].completed[today]) state.users[name].completed[today] = [];
+  }
+  // If day changed and user is on tasks screen, refresh it
+  if(isNewDay && currentUser && document.getElementById('screen-tasks').classList.contains('active')){
+    showTasksScreen();
+  }
+}
+
+// Auto-reset: check every 30 seconds if the day changed
+setInterval(checkNewDay, 30000);
+
+// Auto-reset: also check when app comes back to foreground (e.g. tablet wakes up)
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') checkNewDay();
+});
+
+// Schedule a precise midnight reset
+function scheduleMidnightReset(){
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  const msUntilMidnight = midnight - now;
+  setTimeout(()=>{
+    checkNewDay();
+    scheduleMidnightReset(); // schedule the next one
+  }, msUntilMidnight + 500); // +500ms buffer to ensure we're in the new day
+}
+scheduleMidnightReset();
+
+function getUserCompleted(name){
+  const today = getToday();
+  return state.users[name].completed[today] || [];
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function goHome(){ currentUser=null; document.body.classList.remove('dark-mode'); showScreen('home'); }
+
+function selectUser(name){
+  currentUser = name;
+  const user = state.users[name];
+  if(!user.setupDone){
+    showColorPicker(name, false);
+  } else {
+    showTasksScreen();
+  }
+}
+
+function showColorPicker(name, isPremium){
+  document.getElementById('color-picker-name').textContent = name;
+  const grid = document.getElementById('color-grid');
+  const colors = isPremium ? PREMIUM_COLORS : COLORS;
+  grid.innerHTML = '';
+  colors.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'color-option';
+    div.style.background = c.hex;
+    div.title = c.name;
+    div.onclick = ()=> pickColor(c.hex, isPremium);
+    grid.appendChild(div);
+  });
+  showScreen('color');
+}
+
+function pickColor(hex, isPremium){
+  state.users[currentUser].color = hex;
+  state.users[currentUser].setupDone = true;
+  save();
+  if(isPremium){
+    showTasksScreen();
+  } else {
+    showTasksScreen();
+  }
+}
+
+function showTasks(){ showTasksScreen(); }
+
+function showTasksScreen(){
+  const user = state.users[currentUser];
+  const nameDisplay = (user.shopItems.includes('crown') ? '👑 ' : '') + currentUser;
+  document.getElementById('tasks-header-name').textContent = nameDisplay;
+  document.getElementById('tasks-coin-count').textContent = user.coins;
+  const container = document.getElementById('tasks-container');
+  container.innerHTML = '';
+  const completed = getUserCompleted(currentUser);
+  const hasConfetti = user.shopItems.includes('confetti');
+  const hasStars = user.shopItems.includes('stars');
+  const hasRainbow = user.shopItems.includes('rainbow_border');
+  const hasDarkMode = user.shopItems.includes('dark_mode');
+  document.body.classList.toggle('dark-mode', hasDarkMode);
+
+  for(const section of ['morning','afternoon','evening']){
+    const sec = TASKS[section];
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    title.textContent = sec.title;
+    container.appendChild(title);
+    const grid = document.createElement('div');
+    grid.className = 'task-grid';
+    sec.tasks.forEach(task=>{
+      grid.appendChild(createTaskCard(task, completed.includes(task.id), user.color, hasConfetti, hasStars, hasRainbow));
+    });
+    container.appendChild(grid);
+  }
+
+  const divider = document.createElement('hr');
+  divider.className = 'bonus-divider';
+  container.appendChild(divider);
+  const label = document.createElement('div');
+  label.className = 'bonus-label';
+  label.textContent = 'לא חייבים, אבל כדי! כל משימה = 10 מטבעות נוספים';
+  container.appendChild(label);
+
+  const bonusTitle = document.createElement('div');
+  bonusTitle.className = 'section-title';
+  bonusTitle.textContent = TASKS.bonus.title;
+  container.appendChild(bonusTitle);
+  const bonusGrid = document.createElement('div');
+  bonusGrid.className = 'task-grid';
+  TASKS.bonus.tasks.forEach(task=>{
+    bonusGrid.appendChild(createTaskCard(task, completed.includes(task.id), user.color, hasConfetti, hasStars, hasRainbow));
+  });
+  container.appendChild(bonusGrid);
+
+  updateCartBadge();
+  showScreen('tasks');
+}
+
+function createTaskCard(task, isDone, color, hasConfetti, hasStars, hasRainbow){
+  const card = document.createElement('div');
+  card.className = 'task-card' + (isDone?' completed':'') + (hasRainbow?' rainbow-border':'');
+  if(isDone) card.style.background = color;
+  card.innerHTML = `
+    <span class="task-emoji">${task.emoji}</span>
+    <span class="task-text">${task.text}</span>
+  `;
+  card.onclick = (e)=> toggleTask(task.id, card, color, hasConfetti, hasStars, e, task.coins||10);
+  return card;
+}
+
+function toggleTask(taskId, card, color, hasConfetti, hasStars, event, coinValue){
+  const today = getToday();
+  const user = state.users[currentUser];
+  let completed = user.completed[today] || [];
+
+  if(completed.includes(taskId)){
+    completed = completed.filter(id=>id!==taskId);
+    user.completed[today] = completed;
+    user.coins = Math.max(0, user.coins - coinValue);
+    card.classList.remove('completed');
+    card.style.background = '';
+    save();
+    updateCoinDisplay();
+    return;
+  }
+
+  completed.push(taskId);
+  user.completed[today] = completed;
+  user.coins += coinValue;
+  card.classList.add('completed');
+  card.style.background = color;
+  save();
+  updateCoinDisplay();
+
+  showCoinAnimation(event.clientX, event.clientY, '+'+coinValue);
+
+  if(hasConfetti) spawnMiniConfetti(event.clientX, event.clientY);
+  if(hasStars) spawnStars(event.clientX, event.clientY);
+
+  const requiredDone = completed.filter(id=>REQUIRED_IDS.includes(id)).length;
+  if(requiredDone === TOTAL_REQUIRED){
+    if(!state.dailyFirst[today]){
+      state.dailyFirst[today] = currentUser;
+      user.coins += 20;
+      save();
+      updateCoinDisplay();
+      setTimeout(()=>{
+        showCelebration(currentUser);
+      }, 400);
+    }
+  }
+}
+
+function updateCoinDisplay(){
+  const coins = state.users[currentUser].coins;
+  const el1 = document.getElementById('tasks-coin-count');
+  const el2 = document.getElementById('shop-coin-count');
+  if(el1) el1.textContent = coins;
+  if(el2) el2.textContent = coins;
+}
+
+function showCoinAnimation(x, y, text){
+  const el = document.createElement('div');
+  el.className = 'coin-float';
+  el.textContent = '🪙 ' + text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+
+function spawnStars(x, y){
+  const chars = ['⭐','✨','🌟'];
+  for(let i=0;i<10;i++){
+    const el = document.createElement('div');
+    el.className = 'star-piece';
+    el.textContent = chars[Math.floor(Math.random()*chars.length)];
+    el.style.left = (x + (Math.random()-0.5)*120) + 'px';
+    el.style.top = y + 'px';
+    el.style.animationDuration = (1+Math.random()*1.5)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3000);
+  }
+}
+
+function spawnMiniConfetti(x, y){
+  const colors = ['#f06292','#42A5F5','#66BB6A','#FFEE58','#AB47BC','#FFA726'];
+  for(let i=0;i<15;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.left = (x + (Math.random()-0.5)*100) + 'px';
+    piece.style.top = y + 'px';
+    piece.style.animationDuration = (1.5+Math.random()*1.5)+'s';
+    document.body.appendChild(piece);
+    setTimeout(()=>piece.remove(), 3000);
+  }
+}
+
+function spawnBigConfetti(){
+  const colors = ['#f06292','#42A5F5','#66BB6A','#FFEE58','#AB47BC','#FFA726','#ef5350','#FFD700'];
+  for(let i=0;i<60;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.left = (Math.random()*window.innerWidth)+'px';
+    piece.style.top = (-10-Math.random()*40)+'px';
+    piece.style.width = (8+Math.random()*8)+'px';
+    piece.style.height = (8+Math.random()*8)+'px';
+    piece.style.animationDuration = (2+Math.random()*2)+'s';
+    piece.style.animationDelay = (Math.random()*0.8)+'s';
+    document.body.appendChild(piece);
+    setTimeout(()=>piece.remove(), 5000);
+  }
+}
+
+function showCelebration(name){
+  const isFemale = name === 'הילה';
+  document.getElementById('celebration-text').textContent =
+    `🎉 כל הכבוד ${name}! 🎉\nסיימת ${isFemale?'ראשונה':'ראשון'}!`;
+  document.getElementById('celebration-bonus').textContent = '🪙 +20 מטבעות בונוס! 🪙';
+  document.getElementById('celebration-overlay').classList.add('active');
+  spawnBigConfetti();
+}
+
+function closeCelebration(){
+  document.getElementById('celebration-overlay').classList.remove('active');
+  showTasksScreen();
+}
+
+/* PODIUM */
+function showPodium(){
+  const today = getToday();
+  const rankings = Object.keys(state.users).map(name=>{
+    const completed = (state.users[name].completed[today]||[])
+      .filter(id=>REQUIRED_IDS.includes(id));
+    return {name, count:completed.length, total:TOTAL_REQUIRED, color:state.users[name].color||'#ccc'};
+  }).sort((a,b)=>b.count-a.count);
+
+  const medals = ['🥇','🥈','🥉'];
+  const container = document.getElementById('podium-container');
+  container.innerHTML = '';
+
+  rankings.forEach((r,i)=>{
+    const pct = Math.round((r.count/r.total)*100);
+    const card = document.createElement('div');
+    card.className = 'podium-card';
+    card.innerHTML = `
+      <div class="podium-rank">${medals[i]}</div>
+      <div class="podium-info">
+        <div class="podium-name">${r.name}</div>
+        <div class="podium-progress">${r.count} / ${r.total} מטלות (${pct}%)</div>
+        <div class="podium-bar"><div class="podium-bar-fill" style="width:${pct}%;background:${r.color}"></div></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  const winner = state.dailyFirst[today];
+  if(winner){
+    const note = document.createElement('div');
+    note.style.cssText = 'text-align:center;color:#fff;margin-top:16px;font-size:1.1em';
+    note.textContent = `🏆 ${winner} סיים/ה ראשון/ה היום!`;
+    container.appendChild(note);
+  }
+
+  showScreen('podium');
+}
+
+/* SHOP */
+function showShop(){
+  const user = state.users[currentUser];
+  document.getElementById('shop-coin-count').textContent = user.coins;
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+
+  const appItems = SHOP_ITEMS.filter(i=>i.category==='app');
+  const realItems = SHOP_ITEMS.filter(i=>i.category==='real');
+
+  const appTitle = document.createElement('div');
+  appTitle.className = 'shop-category-title';
+  appTitle.textContent = '✨ שדרוגים באפליקציה';
+  grid.appendChild(appTitle);
+  const appGrid = document.createElement('div');
+  appGrid.className = 'shop-items-grid';
+  appItems.forEach(item=>appGrid.appendChild(createShopCard(item, user)));
+  grid.appendChild(appGrid);
+
+  const realTitle = document.createElement('div');
+  realTitle.className = 'shop-category-title';
+  realTitle.textContent = '🎁 פרסים אמיתיים';
+  grid.appendChild(realTitle);
+  const realGrid = document.createElement('div');
+  realGrid.className = 'shop-items-grid';
+  realItems.forEach(item=>realGrid.appendChild(createShopCard(item, user)));
+  grid.appendChild(realGrid);
+
+  addShopDecorations();
+  showScreen('shop');
+}
+
+function addShopDecorations(){
+  document.querySelectorAll('.shop-deco').forEach(e=>e.remove());
+  const decos = ['⭐','✨','🌟','🪙','💰','☁️','🌸','🌈','💎','🎀','🦋','🌻','❤️','🍀','🌙','🎪','🎠','🎡','🧸','🎈','🎁','🍭','🍬','🌺','🌷','💜','💗','💫','🔮','🧁','🍩','🎵','🎶','👑','🏆','🌼','🐝','🐞','🦄','🐱','🐶','🌽','🍎','🧃'];
+  const screen = document.getElementById('screen-shop');
+  const h = screen.scrollHeight || 2500;
+  for(let i=0;i<60;i++){
+    const el = document.createElement('div');
+    el.className = 'shop-deco';
+    el.textContent = decos[Math.floor(Math.random()*decos.length)];
+    const xPos = Math.random() * 100;
+    el.style.left = xPos + '%';
+    el.style.top = (60 + Math.random() * h)+'px';
+    el.style.fontSize = (1 + Math.random()*2.5)+'em';
+    el.style.animationDelay = (Math.random()*6)+'s';
+    el.style.animationDuration = (3+Math.random()*5)+'s';
+    el.style.opacity = 0.1 + Math.random()*0.25;
+    const anim = ['decoFloat','decoSpin','decoPulse','decoDrift'][Math.floor(Math.random()*4)];
+    el.style.animationName = anim;
+    screen.appendChild(el);
+  }
+}
+
+function createShopCard(item, user){
+  const owned = item.type==='permanent' && user.shopItems.includes(item.id);
+  const canBuy = user.coins >= item.price && !owned;
+  const card = document.createElement('div');
+  card.className = 'shop-item';
+  card.innerHTML = `
+    <div class="shop-item-emoji">${item.emoji}</div>
+    <div class="shop-item-name">${item.name}</div>
+    <div class="shop-item-price">🪙 ${item.price}</div>
+    ${owned?'<div class="shop-owned">✓ יש!</div>':
+      `<button class="shop-buy-btn" ${canBuy?'':'disabled'} onclick="buyItem('${item.id}')">
+        ${canBuy?'לקנות!':'חסר 🪙'}
+      </button>`
+    }
+  `;
+  return card;
+}
+
+function buyItem(itemId){
+  const item = SHOP_ITEMS.find(i=>i.id===itemId);
+  const user = state.users[currentUser];
+  if(user.coins < item.price) return;
+
+  user.coins -= item.price;
+
+  if(item.type==='permanent'){
+    if(!user.shopItems.includes(itemId)) user.shopItems.push(itemId);
+  }
+
+  save();
+  updateCoinDisplay();
+
+  if(itemId==='extra_color'){
+    showColorPicker(currentUser, true);
+    return;
+  }
+  if(item.type==='permanent'){
+    spawnBigConfetti();
+    showShop();
+    return;
+  }
+  if(item.type==='consumable'){
+    user.cart.push({itemId:item.id, date:getToday()});
+    save();
+    updateCartBadge();
+    document.getElementById('prize-modal-emoji').textContent = item.modal.emoji;
+    document.getElementById('prize-modal-text').textContent = item.modal.text;
+    document.getElementById('prize-modal-sub').textContent = 'הפרס נכנס לעגלת הקניות שלך! 🛍️';
+    document.getElementById('prize-modal').classList.add('active');
+    return;
+  }
+  showShop();
+}
+
+function closePrizeModal(){
+  document.getElementById('prize-modal').classList.remove('active');
+  showShop();
+}
+
+/* PARENT CODE */
+function requestParentCode(title, subtitle, callback){
+  parentCallback = callback;
+  document.getElementById('parent-title').textContent = title;
+  document.getElementById('parent-subtitle').textContent = subtitle;
+  document.getElementById('parent-error').style.display = 'none';
+  clearPins();
+  document.getElementById('parent-overlay').classList.add('active');
+  setTimeout(()=>document.getElementById('pin1').focus(), 200);
+}
+
+function clearPins(){
+  for(let i=1;i<=4;i++) document.getElementById('pin'+i).value='';
+}
+
+function pinNext(el, next){
+  if(el.value.length===1 && next<=4){
+    document.getElementById('pin'+next).focus();
+  }
+}
+
+function getTodayCode(){
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2,'0');
+  const mm = String(now.getMonth()+1).padStart(2,'0');
+  return dd + mm;
+}
+
+function pinSubmit(){
+  const code = [1,2,3,4].map(i=>document.getElementById('pin'+i).value).join('');
+  if(code.length<4) return;
+
+  if(code === getTodayCode()){
+    document.getElementById('parent-overlay').classList.remove('active');
+    if(parentCallback) parentCallback();
+    parentCallback = null;
+  } else {
+    document.getElementById('parent-error').style.display = 'block';
+    clearPins();
+    setTimeout(()=>document.getElementById('pin1').focus(), 100);
+  }
+}
+
+function cancelParent(){
+  document.getElementById('parent-overlay').classList.remove('active');
+  parentCallback = null;
+}
+
+/* CONFESS / CAUGHT */
+function startConfess(){
+  requestParentCode(
+    '😔 התוודיתי',
+    'הורים - הקלידו את הקוד כדי להוריד 50 מטבעות',
+    ()=>{
+      state.users[currentUser].coins = Math.max(0, state.users[currentUser].coins - 50);
+      save();
+      showTasksScreen();
+    }
+  );
+}
+
+function startCaught(){
+  document.getElementById('caught-choice-modal').classList.add('active');
+}
+
+function closeCaughtChoice(){
+  document.getElementById('caught-choice-modal').classList.remove('active');
+}
+
+function caughtLie(){
+  closeCaughtChoice();
+  requestParentCode(
+    '😤 נתפס/ה בשקר!',
+    'הורים - הקלידו את הקוד כדי להוריד 100 מטבעות',
+    ()=>{
+      state.users[currentUser].coins = Math.max(0, state.users[currentUser].coins - 100);
+      save();
+      showTasksScreen();
+    }
+  );
+}
+
+function caughtTask(){
+  closeCaughtChoice();
+  requestParentCode(
+    '😬 נתפס/ה על אי ביצוע משימה!',
+    'הורים - הקלידו את הקוד כדי להוריד 100 מטבעות',
+    ()=>{
+      state.users[currentUser].coins = Math.max(0, state.users[currentUser].coins - 100);
+      save();
+      showTasksScreen();
+    }
+  );
+}
+
+/* CART */
+function showCart(){
+  const user = state.users[currentUser];
+  const container = document.getElementById('cart-container');
+  container.innerHTML = '';
+
+  if(!user.cart.length){
+    container.innerHTML = '<div class="cart-empty">🛍️ העגלה ריקה<br><span style="font-size:.8em">קנו פרסים בחנות והם יופיעו כאן!</span></div>';
+    showScreen('cart');
+    return;
+  }
+
+  user.cart.forEach((entry, index)=>{
+    const item = SHOP_ITEMS.find(i=>i.id===entry.itemId);
+    if(!item) return;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="cart-item-emoji">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-date">נקנה ב-${entry.date}</div>
+      </div>
+      <button class="cart-use-btn" onclick="useCartItem(${index})">נוצל ✓</button>
+    `;
+    container.appendChild(div);
+  });
+
+  showScreen('cart');
+}
+
+function useCartItem(index){
+  requestParentCode(
+    '🛍️ ניצול פרס',
+    'הורים - אשרו שהפרס נוצל',
+    ()=>{
+      state.users[currentUser].cart.splice(index, 1);
+      save();
+      updateCartBadge();
+      showCart();
+    }
+  );
+}
+
+function updateCartBadge(){
+  if(!currentUser) return;
+  const count = state.users[currentUser].cart.length;
+  const badge = document.getElementById('cart-badge-count');
+  if(count > 0){
+    badge.textContent = count;
+    badge.style.display = 'flex';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/* OVERRIDE */
+let overrideAmount = 0;
+
+function startOverride(){
+  requestParentCode(
+    '🔧 ניהול הורים',
+    'הקלידו את הקוד כדי לשנות מטבעות',
+    ()=>{
+      overrideAmount = 0;
+      updateOverrideDisplay();
+      document.getElementById('override-modal').classList.add('active');
+    }
+  );
+}
+
+function overrideAdjust(delta){
+  overrideAmount += delta;
+  updateOverrideDisplay();
+}
+
+function updateOverrideDisplay(){
+  const display = document.getElementById('override-display');
+  const btn = document.getElementById('override-confirm-btn');
+  if(overrideAmount > 0){
+    display.textContent = '+' + overrideAmount;
+    display.style.color = '#7bc89a';
+  } else if(overrideAmount < 0){
+    display.textContent = '' + overrideAmount;
+    display.style.color = '#e8837c';
+  } else {
+    display.textContent = '0';
+    display.style.color = 'var(--text)';
+  }
+  btn.disabled = overrideAmount === 0;
+}
+
+function confirmOverride(){
+  const user = state.users[currentUser];
+  user.coins = Math.max(0, user.coins + overrideAmount);
+  save();
+  closeOverride();
+  showTasksScreen();
+}
+
+function closeOverride(){
+  document.getElementById('override-modal').classList.remove('active');
+  overrideAmount = 0;
+}
+
+// Long press for ±50
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.override-amount-btn').forEach(btn=>{
+    let timer;
+    const delta = btn.classList.contains('plus') ? 50 : -50;
+    btn.addEventListener('touchstart', e=>{ timer = setTimeout(()=>{ overrideAdjust(delta - (delta>0?10:-10)); }, 500); });
+    btn.addEventListener('touchend', ()=>clearTimeout(timer));
+    btn.addEventListener('mousedown', e=>{ timer = setTimeout(()=>{ overrideAdjust(delta - (delta>0?10:-10)); }, 500); });
+    btn.addEventListener('mouseup', ()=>clearTimeout(timer));
+    btn.addEventListener('mouseleave', ()=>clearTimeout(timer));
+  });
+});
+
+// handle backspace in pin inputs
+document.querySelectorAll('.pin-digit').forEach((el,i)=>{
+  el.addEventListener('keydown', e=>{
+    if(e.key==='Backspace' && el.value==='' && i>0){
+      document.getElementById('pin'+(i)).focus();
+    }
+  });
+});
+
+// init
+load();
+</script>
+</body>
+</html>
